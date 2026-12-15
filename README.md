@@ -13,6 +13,10 @@ it is asked to; it can go amber for reasons no commit here controls, so it
 reports rather than gates. Only the first is published on the portfolio site. The reasoning is in
 [`docs/quality-gates.md`](docs/quality-gates.md).
 
+![Playwright driving the practice store in Chromium: a product is added to the cart, the "Added!" confirmation appears, and the shopping cart page lists Blue Top at Rs. 500](docs/img/web-walkthrough-cart.gif)
+
+*An 8-second excerpt at real speed, trimmed and converted to GIF but otherwise unedited, from the 2026-07-28 recording of the web suite running against the public practice site. The full recording is on the [walkthrough page](https://keonikaku.github.io/automation/).*
+
 ## Quick start
 
 ```bash
