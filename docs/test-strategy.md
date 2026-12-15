@@ -14,7 +14,7 @@ its defects being fixed.
 | Area | How it is tested |
 |---|---|
 | Authentication | Valid login (desktop and emulated iPhone), unregistered user, empty form |
-| Catalogue and search | Category page, matching search, no-match search, API-to-UI agreement on a product |
+| Catalogue and search | Category page, matching search, no-match search, a data-driven table of search terms (whole word, partial, no match), API-to-UI agreement on a product |
 | Cart and checkout | Add to cart, guest checkout gate, signed-in purchase funnel through to the mock payment confirmation |
 | Contact form | Submission and success message |
 | Visual | Product grid's first row against a committed baseline |
