@@ -50,6 +50,11 @@ Headless is the default so the suite runs unattended.
 
 ## Test coverage
 
+Scope, approach, risks, environments, entry and exit criteria, and what is
+**not** covered (no performance, security or cross-browser testing) are in
+[`docs/test-strategy.md`](docs/test-strategy.md).
+
+
 Web suite — `tests/ui/`:
 
 | Test | Type | Description |
@@ -114,6 +119,7 @@ automation/
 │   ├── record_web_walkthrough.py   # the whole web flow in one browser session
 │   └── record_ios_walkthrough.py   # simctl capture while Appium drives the app
 ├── docs/quality-gates.md       # what must be green before a change lands, and why
+├── docs/test-strategy.md       # scope, risks, environments, entry/exit, not covered
 ├── index.html                  # walkthrough page — the published recordings
 └── recordings/                 # raw run output (gitignored)
     └── published/              # curated recordings backing the page (tracked)
@@ -259,8 +265,8 @@ produces one on every execution and uploads it as a build artifact.
 
 ## Tools
 
-Python 3.12–3.14 · Playwright · pytest · pytest-html · Appium (native iOS) ·
-ruff · GitHub Actions
+Python 3.12–3.14 · Playwright · pytest · pytest-html · axe-core (via
+axe-playwright-python) · Pillow · Appium (native iOS) · ruff · GitHub Actions
 
 Versions are pinned in `requirements.txt` and `requirements-dev.txt`; CI proves
 the pin set installs on Python 3.12 and 3.13 on a machine that is not the
