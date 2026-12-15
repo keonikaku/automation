@@ -214,6 +214,8 @@ AUTOMATED_WITHOUT_A_CASE = {
     "cart page' and 'Cart displays correct item details for each product' "
     "describe, but is not mapped to them: mapping changes the published "
     "coverage counts and is a separate, deliberate change.",
+    "test_15_no_new_serious_accessibility_violations": "Accessibility regression "
+    "guard. No published case covers accessibility.",
 }
 
 

@@ -12,6 +12,10 @@ pytest-html==4.2.0
 # Playwright's to_have_screenshot() exists only in its Node.js test runner.
 pillow==12.3.0
 
+# Accessibility scanning (shopsmart/accessibility.py). Bundles axe-core 4.14.1
+# and injects it through Playwright; pure Python, no browser needed to install.
+axe-playwright-python==0.1.10
+
 # Native iOS (tests/native). Pure Python, so it installs everywhere; the test
 # it supports is deselected by default and never runs in CI. It is pinned here
 # rather than left optional so that `pytest --collect-only` can import every

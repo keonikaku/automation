@@ -25,7 +25,8 @@ pytest
 
 That is the whole setup. No account to create, no credentials to supply, no
 `.env` to fill in — the suite registers the accounts it needs and deletes them
-again. `pytest` runs the unit suite and the 13 web tests; the native iOS test is
+again. `pytest` runs the unit suite and the 14 web tests (15 collected, because the
+accessibility test runs once per page); the native iOS test is
 deselected by default because it needs macOS and a running Appium server.
 
 **Watch it run:**
@@ -66,6 +67,7 @@ Web suite — `tests/ui/`:
 | test_12_api_product_is_searchable_in_ui | API + UI | A product from `GET /api/productsList` is found by UI search, at the API's price |
 | test_13_products_first_row_matches_baseline | Visual | Product grid's first row matches the committed baseline (ads blocked, scoped to the grid) |
 | test_14_purchase_funnel | End to end | Log in, search, add to cart, verify cart line and price, check out, pay (mock form) |
+| test_15_no_new_serious_accessibility_violations | Accessibility | axe-core WCAG 2.1 A/AA scan of login and product listing. Reports all violations and fails on new critical/serious ones |
 
 Native — `tests/native/`:
 
@@ -86,6 +88,7 @@ automation/
 │   ├── ci.yml                  # deterministic gate — every push and PR
 │   └── e2e-scheduled.yml       # live web suite, on demand, reported not gated
 ├── shopsmart/
+│   ├── accessibility.py        # axe-core scan, report, known-violation rules
 │   ├── ads.py                  # request-level ad blocking, opt-in per test
 │   ├── api.py                  # product API client (Playwright request context)
 │   ├── config.py               # settings resolution (headless default, base URL)
@@ -180,6 +183,21 @@ Everything is optional; every default works on a clean clone.
 | `IOS_DEVICE_NAME` | `iPhone 17` | preferred Simulator model |
 | `IOS_UDID` | unset | pin a specific Simulator, skipping discovery |
 | `APPIUM_SERVER` | `http://127.0.0.1:4723` | Appium endpoint |
+
+## Accessibility
+
+`test_15_no_new_serious_accessibility_violations` injects axe-core (bundled
+by `axe-playwright-python`) into the login page and the product listing and
+runs only the WCAG 2.0/2.1 level A and AA rules.
+
+The practice site does **not** meet WCAG 2.1 AA. Asserting zero violations
+would fail on every run, and asserting nothing would make the scan
+decoration. So the test prints every violation it finds, at every impact
+level, and fails only when a critical or serious violation appears that is not
+on the documented known list in `shopsmart/accessibility.py`. That list was
+recorded on 2026-12-14 against axe-core 4.14.1. It is a regression guard, not
+a compliance claim, and it is not a substitute for a manual accessibility
+review.
 
 ## Visual regression
 
