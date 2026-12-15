@@ -223,7 +223,7 @@
     <div class="stat"><span class="k">Recorded</span><span class="v">2026-07-28</span></div>
     <div class="stat"><span class="k">Web walkthrough</span><span class="v ok">8 steps · all passed</span></div>
     <div class="stat"><span class="k">Native iOS</span><span class="v ok">passed</span></div>
-    <div class="stat"><span class="k">Suite size</span><span class="v">11 web · 1 native</span></div>
+    <div class="stat"><span class="k">Suite size</span><span class="v">12 web · 1 native</span></div>
     <div class="stat"><span class="k">Runner</span><span class="v">pytest 9.0.3 · Python 3.14</span></div>
     <div class="stat"><span class="k">Browser</span><span class="v">Chromium (headless)</span></div>
   </div>
@@ -413,7 +413,7 @@ assert products.result_count() == 0</div>
   <div class="gaps">
     <div class="section-head">
       <h2>Not in this set</h2>
-      <span>three tests exist in the suite but are not in either video</span>
+      <span>four tests exist in the suite but are not in either video</span>
     </div>
     <div class="gap-list">
 
@@ -440,6 +440,15 @@ assert products.result_count() == 0</div>
         first product with a unique name, searches for it in the storefront and asserts exactly one result card
         with that name, at the API's price. Written after these videos were recorded; it runs in the on demand
         E2E job.</p>
+      </div>
+
+      <div class="gap">
+        <span class="why">Added after the recording</span>
+        <h3>test_13_products_first_row_matches_baseline</h3>
+        <p>Visual regression: the product grid's heading and first row of cards, compared pixel by pixel with a
+        committed baseline. Ads are blocked at the network level and the capture is scoped to the grid, because
+        a full-page screenshot of this site is mostly third-party ads. Baselines are per platform; the committed
+        one is macOS.</p>
       </div>
 
     </div>

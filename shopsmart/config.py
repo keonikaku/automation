@@ -59,6 +59,7 @@ class Settings:
     headless: bool = True
     slow_mo: int = 0
     record_video: bool = True
+    update_snapshots: bool = False
     mobile_device: str = MOBILE_DEVICE
     ios_device_name: str = DEFAULT_IOS_DEVICE_NAME
     ios_udid: str | None = None
@@ -96,6 +97,7 @@ def load_settings(
         headless=not headed_requested,
         slow_mo=slow_mo,
         record_video=as_bool(env.get("RECORD_VIDEO"), True),
+        update_snapshots=as_bool(env.get("UPDATE_SNAPSHOTS"), False),
         mobile_device=env.get("MOBILE_DEVICE") or MOBILE_DEVICE,
         ios_device_name=env.get("IOS_DEVICE_NAME") or DEFAULT_IOS_DEVICE_NAME,
         ios_udid=env.get("IOS_UDID") or None,

@@ -27,6 +27,15 @@ class ProductsPage(BasePage):
     CARD_NAME = ".productinfo p"
     CARD_PRICE = ".productinfo h2"
 
+    #: The "All Products" heading above the grid, and how many cards make up
+    #: the first row at a desktop viewport.
+    GRID_HEADING = ".features_items h2.title"
+    FIRST_ROW_CARDS = 3
+
+    #: Ad slots and iframes. Masked in screenshots as a second line of defence
+    #: behind request-level ad blocking (``shopsmart.ads``).
+    AD_SLOTS = "ins.adsbygoogle, iframe"
+
     ADD_TO_CART = ".add-to-cart"
     VIEW_CART = "View Cart"
 
@@ -70,6 +79,45 @@ class ProductsPage(BasePage):
     def result_price(self, name: str) -> Locator:
         """The price shown on the result card for ``name``."""
         return self.result_card(name).locator(self.CARD_PRICE)
+
+    def first_row_screenshot(self) -> bytes:
+        """PNG of the grid heading and the first row of product cards.
+
+        Waits for web fonts and for the row's images to finish decoding, so the
+        capture does not race the page. The clip is computed in document
+        coordinates, which is what ``full_page=True`` clips against.
+        """
+        cards = self.page.locator(self.RESULT_CARDS)
+        cards.nth(self.FIRST_ROW_CARDS - 1).wait_for()
+        self.page.wait_for_function("() => document.fonts.status === 'loaded'")
+        self.page.wait_for_function(
+            """([selector, n]) => [...document.querySelectorAll(selector)]
+                .slice(0, n)
+                .every(card => [...card.querySelectorAll('img')]
+                    .every(img => img.complete && img.naturalWidth > 0))""",
+            arg=[self.RESULT_CARDS, self.FIRST_ROW_CARDS],
+        )
+        clip = self.page.evaluate(
+            """([heading, selector, n]) => {
+                const boxes = [document.querySelector(heading),
+                               ...[...document.querySelectorAll(selector)].slice(0, n)]
+                    .map(el => el.getBoundingClientRect());
+                const left = Math.min(...boxes.map(b => b.left)) + window.scrollX;
+                const top = Math.min(...boxes.map(b => b.top)) + window.scrollY;
+                const right = Math.max(...boxes.map(b => b.right)) + window.scrollX;
+                const bottom = Math.max(...boxes.map(b => b.bottom)) + window.scrollY;
+                return {x: left, y: top, width: right - left, height: bottom - top};
+            }""",
+            [self.GRID_HEADING, self.RESULT_CARDS, self.FIRST_ROW_CARDS],
+        )
+        return self.page.screenshot(
+            clip=clip,
+            full_page=True,
+            animations="disabled",
+            caret="hide",
+            scale="css",
+            mask=[self.page.locator(self.AD_SLOTS)],
+        )
 
     def add_first_product_to_cart(self):
         """Add the first listed product, then follow the modal into the cart."""

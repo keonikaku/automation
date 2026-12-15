@@ -25,7 +25,7 @@ pytest
 
 That is the whole setup. No account to create, no credentials to supply, no
 `.env` to fill in — the suite registers the accounts it needs and deletes them
-again. `pytest` runs the unit suite and the 11 web tests; the native iOS test is
+again. `pytest` runs the unit suite and the 12 web tests; the native iOS test is
 deselected by default because it needs macOS and a running Appium server.
 
 **Watch it run:**
@@ -64,6 +64,7 @@ Web suite — `tests/ui/`:
 | test_09_empty_login_fields | Negative | Empty form does not submit |
 | test_10_search_no_results | Negative | Non-matching term returns nothing |
 | test_12_api_product_is_searchable_in_ui | API + UI | A product from `GET /api/productsList` is found by UI search, at the API's price |
+| test_13_products_first_row_matches_baseline | Visual | Product grid's first row matches the committed baseline (ads blocked, scoped to the grid) |
 
 Native — `tests/native/`:
 
@@ -84,14 +85,17 @@ automation/
 │   ├── ci.yml                  # deterministic gate — every push and PR
 │   └── e2e-scheduled.yml       # live web suite, on demand, reported not gated
 ├── shopsmart/
+│   ├── ads.py                  # request-level ad blocking, opt-in per test
 │   ├── api.py                  # product API client (Playwright request context)
 │   ├── config.py               # settings resolution (headless default, base URL)
 │   ├── ios.py                  # Simulator discovery — no hardcoded UDIDs
+│   ├── visual.py               # screenshot comparison against committed baselines
 │   └── pages/                  # page objects; the only place selectors live
 ├── tests/
 │   ├── conftest.py             # browser, context, page and account fixtures
 │   ├── unit/                   # deterministic — no network, no browser
 │   ├── ui/                     # Playwright web tests
+│   │   └── snapshots/          # visual baselines, one per platform
 │   └── native/                 # Appium iOS
 ├── conftest.py                 # CLI options and location-based markers
 ├── pytest.ini                  # markers, default deselection, strict config
@@ -170,10 +174,33 @@ Everything is optional; every default works on a clean clone.
 | `SLOW_MO` | `0` | milliseconds of delay between actions, for watching a run |
 | `RECORD_VIDEO` | `1` | `0` disables video recording |
 | `SHOPSMART_BASE_URL` | the practice site | point the suite at another host |
+| `UPDATE_SNAPSHOTS` | unset | `1` rewrites visual baselines instead of comparing against them |
 | `MOBILE_DEVICE` | `iPhone 13` | Playwright device descriptor for mobile tests |
 | `IOS_DEVICE_NAME` | `iPhone 17` | preferred Simulator model |
 | `IOS_UDID` | unset | pin a specific Simulator, skipping discovery |
 | `APPIUM_SERVER` | `http://127.0.0.1:4723` | Appium endpoint |
+
+## Visual regression
+
+`test_13_products_first_row_matches_baseline` compares a screenshot of the
+product grid's heading and first row of cards against a PNG committed in
+`tests/ui/snapshots/`. Python Playwright has no `to_have_screenshot()` (that
+lives only in the Node.js test runner), so `shopsmart/visual.py` does the
+comparison with Pillow: a per-channel noise threshold, then a tight cap on the
+fraction of pixels allowed to differ.
+
+- **Scoped, not full page.** A full-page capture of the practice site is mostly
+  third-party ads. The test blocks the ad networks at the request level
+  (`shopsmart/ads.py`) and captures only the grid.
+- **One baseline per platform.** Fonts rasterise differently on macOS and
+  Linux, so baselines are named `<name>-chromium-<platform>.png`. The committed
+  baseline is **macOS only**. On Linux, including the on demand E2E job, the
+  test fails by design until a Linux baseline is committed. It never writes its
+  own baseline and passes. The candidate image is saved to `recordings/visual/`
+  and uploaded with the run's artifacts, so that run produces the file to
+  review and commit.
+- **Updating.** `UPDATE_SNAPSHOTS=1 pytest -m ui -k test_13` rewrites the
+  baseline for the current platform. Review the image before committing it.
 
 ## Screen recording
 

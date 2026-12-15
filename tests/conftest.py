@@ -20,7 +20,7 @@ from pathlib import Path
 import pytest
 from playwright.sync_api import Browser, BrowserContext, Error, Page, sync_playwright
 
-from shopsmart import accounts
+from shopsmart import accounts, ads
 from shopsmart.config import Settings
 
 RECORDINGS_DIR = Path(__file__).resolve().parent.parent / "recordings"
@@ -108,6 +108,20 @@ def page(context_factory) -> Page:
 def mobile_page(context_factory, settings: Settings) -> Page:
     """A page in an emulated mobile context (viewport, user agent, touch)."""
     return context_factory(device=settings.mobile_device).new_page()
+
+
+@pytest.fixture
+def ad_free_page(context_factory) -> Page:
+    """A desktop page whose context aborts every ad-network request.
+
+    For the tests that cannot tolerate third-party ad churn: a pixel
+    comparison, an accessibility scan of first-party markup, and a long
+    multi-page journey an interstitial could interrupt. See ``shopsmart.ads``.
+    """
+    context = context_factory(
+        viewport={"width": 1280, "height": 720}, device_scale_factor=1
+    )
+    return ads.block_ads(context).new_page()
 
 
 @pytest.fixture

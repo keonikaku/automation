@@ -207,6 +207,8 @@ AUTOMATED_WITHOUT_A_CASE = {
     "the site these cases describe.",
     "test_12_api_product_is_searchable_in_ui": "API-to-UI agreement. The published "
     "cases describe the storefront only; none mentions the product API.",
+    "test_13_products_first_row_matches_baseline": "Visual regression. The "
+    "published cases specify behaviour, not appearance.",
 }
 
 
