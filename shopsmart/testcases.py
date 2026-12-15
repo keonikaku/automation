@@ -209,6 +209,11 @@ AUTOMATED_WITHOUT_A_CASE = {
     "cases describe the storefront only; none mentions the product API.",
     "test_13_products_first_row_matches_baseline": "Visual regression. The "
     "published cases specify behaviour, not appearance.",
+    "test_14_purchase_funnel": "An end-to-end journey rather than one case. It "
+    "passes through steps that 'View Cart from confirmation modal navigates to "
+    "cart page' and 'Cart displays correct item details for each product' "
+    "describe, but is not mapped to them: mapping changes the published "
+    "coverage counts and is a separate, deliberate change.",
 }
 
 

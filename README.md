@@ -25,7 +25,7 @@ pytest
 
 That is the whole setup. No account to create, no credentials to supply, no
 `.env` to fill in — the suite registers the accounts it needs and deletes them
-again. `pytest` runs the unit suite and the 12 web tests; the native iOS test is
+again. `pytest` runs the unit suite and the 13 web tests; the native iOS test is
 deselected by default because it needs macOS and a running Appium server.
 
 **Watch it run:**
@@ -65,6 +65,7 @@ Web suite — `tests/ui/`:
 | test_10_search_no_results | Negative | Non-matching term returns nothing |
 | test_12_api_product_is_searchable_in_ui | API + UI | A product from `GET /api/productsList` is found by UI search, at the API's price |
 | test_13_products_first_row_matches_baseline | Visual | Product grid's first row matches the committed baseline (ads blocked, scoped to the grid) |
+| test_14_purchase_funnel | End to end | Log in, search, add to cart, verify cart line and price, check out, pay (mock form) |
 
 Native — `tests/native/`:
 

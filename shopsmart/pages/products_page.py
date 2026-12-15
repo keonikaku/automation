@@ -38,6 +38,8 @@ class ProductsPage(BasePage):
 
     ADD_TO_CART = ".add-to-cart"
     VIEW_CART = "View Cart"
+    CART_MODAL = "#cartModal"
+    MODAL_VIEW_CART = "#cartModal a[href='/view_cart']"
 
     def search(self, term: str):
         self.page.fill(self.SEARCH_INPUT, term)
@@ -118,6 +120,21 @@ class ProductsPage(BasePage):
             scale="css",
             mask=[self.page.locator(self.AD_SLOTS)],
         )
+
+    def add_to_cart(self, name: str):
+        """Add the result card named ``name``, then follow the modal into the cart.
+
+        Waits on the modal itself rather than a fixed delay, and clicks the
+        modal's own View Cart link, so a stray "View Cart" elsewhere on the
+        page cannot be the one clicked.
+        """
+        self.result_card(name).locator(f".productinfo {self.ADD_TO_CART}").click()
+        self.page.locator(self.CART_MODAL).wait_for(state="visible")
+        self.page.locator(self.MODAL_VIEW_CART).click()
+        self.page.wait_for_load_state("domcontentloaded")
+        from shopsmart.pages.cart_page import CartPage
+
+        return CartPage(self.page, self.base_url)
 
     def add_first_product_to_cart(self):
         """Add the first listed product, then follow the modal into the cart."""
