@@ -759,13 +759,91 @@
     </table>
   </div>
 
+  <div class="note-panel" id="additional" style="margin-top:34px;">
+    <h2>Added after the exercise: 5 more smoke cases</h2>
+    <p>
+      These were added after the TestRail export, in the same six columns, to give the smoke
+      suite a case for each core journey: login, search, add to cart, the contact form and
+      registration. They are <b>not part of the 54 originals</b> and are not
+      counted in any number above or in the combined CSV, so those figures still describe
+      exactly what was authored during the exercise.
+    </p>
+    <div class="dl-row">
+      <a class="dl" href="test-cases/05_smoke_additional.csv" download><code>05_smoke_additional.csv</code></a>
+    </div>
+  </div>
+
+  <div class="section-head" id="smk">
+    <h2>Smoke suite: additional cases</h2>
+    <span>5 cases ·
+      <a href="test-cases/05_smoke_additional.csv" download><code>05_smoke_additional.csv</code></a></span>
+  </div>
+
+  <div class="tablewrap">
+    <table class="cases">
+      <thead>
+        <tr>
+          <th>ID</th><th>Title</th><th>Preconditions</th><th>Steps</th>
+          <th>Expected result</th><th>Priority</th><th>Automated</th>
+        </tr>
+      </thead>
+      <tbody>
+      <tr class="case">
+        <td class="cid"><code>SMK-01</code></td>
+        <td class="ctitle">Smoke: Login with valid credentials</td>
+        <td class="cpre">User has an existing registered account. User is not logged in.</td>
+        <td class="csteps"><ol class="steps-list"><li>Navigate to the Login/Register page.</li><li>Enter the account&#x27;s email and password in the Login form.</li><li>Click the Login button.</li></ol></td>
+        <td class="cexp"><p>User is redirected to the homepage. Username displays in the navigation header.</p></td>
+        <td class="cmeta"><span class="pri p-critical">Critical</span><br /><span class="ctype">Smoke</span></td>
+        <td class="cauto"><span class="pill yes">Yes</span><a class="testlink" href="https://github.com/keonikaku/automation/tree/main/tests/ui"><code>test_01_login</code></a><span class="covnote">Asserts both clauses: redirect to the homepage and the username in the navigation header.</span></td>
+      </tr>
+      <tr class="case">
+        <td class="cid"><code>SMK-02</code></td>
+        <td class="ctitle">Smoke: Search for a product by name returns matching results</td>
+        <td class="cpre">User is on the All Products page. No category filter is active.</td>
+        <td class="csteps"><ol class="steps-list"><li>Enter a product word that appears in the catalog (e.g. Jeans) in the search bar.</li><li>Click the Search button.</li><li>Observe the search results.</li></ol></td>
+        <td class="cexp"><p>The results grid shows at least one product card, and every result&#x27;s product name contains the search term.</p></td>
+        <td class="cmeta"><span class="pri p-critical">Critical</span><br /><span class="ctype">Smoke</span></td>
+        <td class="cauto"><span class="pill partial">Partial</span><a class="testlink" href="https://github.com/keonikaku/automation/tree/main/tests/ui"><code>test_02_search</code></a><span class="covnote">Asserts that results came back at all. Does not assert that each result&#x27;s name contains the search term.</span></td>
+      </tr>
+      <tr class="case">
+        <td class="cid"><code>SMK-03</code></td>
+        <td class="ctitle">Smoke: Add a product to the cart and view it in the cart</td>
+        <td class="cpre">User is on the All Products page. The cart is empty.</td>
+        <td class="csteps"><ol class="steps-list"><li>Click Add to cart on any product card.</li><li>In the confirmation modal, click View Cart.</li></ol></td>
+        <td class="cexp"><p>The cart page loads and lists the added product with the name and price shown on the product listing.</p></td>
+        <td class="cmeta"><span class="pri p-critical">Critical</span><br /><span class="ctype">Smoke</span></td>
+        <td class="cauto"><span class="pill yes">Yes</span><a class="testlink" href="https://github.com/keonikaku/automation/tree/main/tests/ui"><code>test_14_purchase_funnel</code></a><span class="covnote">Adds through the modal&#x27;s View Cart and asserts the cart line&#x27;s name and price against the listing. It reaches the product by search while signed in; test_04_add_to_cart asserts only the cart URL.</span></td>
+      </tr>
+      <tr class="case">
+        <td class="cid"><code>SMK-04</code></td>
+        <td class="ctitle">Smoke: Submit the Contact Us form</td>
+        <td class="cpre">User is on the Contact Us page.</td>
+        <td class="csteps"><ol class="steps-list"><li>Enter a Name, a valid Email, a Subject and a Message.</li><li>Click Submit.</li><li>Accept the browser confirmation dialog.</li></ol></td>
+        <td class="cexp"><p>A success message displays confirming the inquiry was submitted.</p></td>
+        <td class="cmeta"><span class="pri p-high">High</span><br /><span class="ctype">Smoke</span></td>
+        <td class="cauto"><span class="pill yes">Yes</span><a class="testlink" href="https://github.com/keonikaku/automation/tree/main/tests/ui"><code>test_06_contact_form</code></a><span class="covnote">Accepts the confirmation dialog and asserts the success message.</span></td>
+      </tr>
+      <tr class="case">
+        <td class="cid"><code>SMK-05</code></td>
+        <td class="ctitle">Smoke: Register a new account</td>
+        <td class="cpre">User is not logged in. The email address has never been registered.</td>
+        <td class="csteps"><ol class="steps-list"><li>Navigate to the Login/Register page.</li><li>Enter a Name and a new Email in the Sign Up form and click Signup.</li><li>Fill in the required account information fields.</li><li>Click Create Account.</li></ol></td>
+        <td class="cexp"><p>Account Created! message displays. After continuing, the username displays in the navigation header.</p></td>
+        <td class="cmeta"><span class="pri p-critical">Critical</span><br /><span class="ctype">Smoke</span></td>
+        <td class="cauto"><span class="pill no">No</span></td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+
 
   <footer>
     <strong style="color:var(--txt)">Keoni Kakugawa</strong> · QA &amp; Release Management Leader ·
     <a href="https://github.com/keonikaku/automation">github.com/keonikaku/automation</a> ·
     <a href="https://keonikaku.github.io">Portfolio</a>
     <p class="note">
-      This page and the combined CSV are generated from the four original files by
+      This page is generated from the CSVs, and the combined CSV from the four originals, by
       <a href="https://github.com/keonikaku/automation/blob/main/build_test_cases_page.py"><code>build_test_cases_page.py</code></a>, so they cannot drift from them; a unit test re-renders both and
       fails the build if what is committed disagrees with the data. The automated-coverage mapping is
       in <a href="https://github.com/keonikaku/automation/blob/main/shopsmart/testcases.py"><code>shopsmart/testcases.py</code></a>.

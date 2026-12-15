@@ -39,11 +39,20 @@ CSV_FILES = [
     "04_smoke_test_suite_FINAL.csv",
 ]
 
+#: Cases written after the exercise, in the same six columns. They are kept out
+#: of ``CSV_FILES`` on purpose: the headline counts, the combined export and the
+#: checksum guard all describe the four TestRail originals, and an addition must
+#: not quietly change what those numbers mean. They render in their own section.
+ADDITIONAL_CSV_FILES = [
+    "05_smoke_additional.csv",
+]
+
 SECTION_TITLES = {
     "01_registration_login_FINAL.csv": "Registration & login",
     "02_catalog_search_FINAL.csv": "Catalog & search",
     "03_shopping_cart_FINAL.csv": "Shopping cart",
     "04_smoke_test_suite_FINAL.csv": "Smoke suite",
+    "05_smoke_additional.csv": "Smoke suite: additional cases",
 }
 
 #: Prefixes for the IDs the published page assigns. The source CSVs have no ID
@@ -53,6 +62,7 @@ SECTION_PREFIX = {
     "02_catalog_search_FINAL.csv": "CAT",
     "03_shopping_cart_FINAL.csv": "CART",
     "04_smoke_test_suite_FINAL.csv": "SMOKE",
+    "05_smoke_additional.csv": "SMK",
 }
 
 EXPECTED_COLUMNS = [
@@ -82,6 +92,15 @@ def all_cases() -> list[tuple[str, int, dict[str, str]]]:
     return [
         (filename, index, row)
         for filename in CSV_FILES
+        for index, row in enumerate(read_cases(filename), start=1)
+    ]
+
+
+def additional_cases() -> list[tuple[str, int, dict[str, str]]]:
+    """The post-exercise cases, in the same shape as :func:`all_cases`."""
+    return [
+        (filename, index, row)
+        for filename in ADDITIONAL_CSV_FILES
         for index, row in enumerate(read_cases(filename), start=1)
     ]
 
@@ -194,11 +213,49 @@ COVERAGE: list[Coverage] = [
     ),
 ]
 
+#: Coverage for the additional cases. A separate list so the originals' counts,
+#: which are checked against ``COVERAGE`` alone, keep meaning what they say.
+ADDITIONAL_COVERAGE: list[Coverage] = [
+    Coverage(
+        csv="05_smoke_additional.csv",
+        case="Smoke: Login with valid credentials",
+        test="test_01_login",
+        state=YES,
+        note="Asserts both clauses: redirect to the homepage and the username "
+        "in the navigation header.",
+    ),
+    Coverage(
+        csv="05_smoke_additional.csv",
+        case="Smoke: Search for a product by name returns matching results",
+        test="test_02_search",
+        state=PARTIAL,
+        note="Asserts that results came back at all. Does not assert that each "
+        "result's name contains the search term.",
+    ),
+    Coverage(
+        csv="05_smoke_additional.csv",
+        case="Smoke: Add a product to the cart and view it in the cart",
+        test="test_14_purchase_funnel",
+        state=YES,
+        note="Adds through the modal's View Cart and asserts the cart line's "
+        "name and price against the listing. It reaches the product by search "
+        "while signed in; test_04_add_to_cart asserts only the cart URL.",
+    ),
+    Coverage(
+        csv="05_smoke_additional.csv",
+        case="Smoke: Submit the Contact Us form",
+        test="test_06_contact_form",
+        state=YES,
+        note="Accepts the confirmation dialog and asserts the success message.",
+    ),
+]
+
 #: Automated tests with no matching published case. Named rather than omitted —
 #: an unexplained gap in either direction is what makes a coverage claim
 #: untrustworthy.
 AUTOMATED_WITHOUT_A_CASE = {
-    "test_06_contact_form": "No Contact Us case exists in these four files.",
+    "test_06_contact_form": "No Contact Us case exists in these four files. "
+    "The additional smoke case 'Smoke: Submit the Contact Us form' maps to it.",
     "test_07_mobile_login": "No mobile-web case exists; these files cover "
     "desktop behaviour only.",
     "test_09_empty_login_fields": "The published cases cover an empty email and "
@@ -220,7 +277,7 @@ AUTOMATED_WITHOUT_A_CASE = {
 
 
 def by_case() -> dict[tuple[str, str], Coverage]:
-    return {(item.csv, item.case): item for item in COVERAGE}
+    return {(item.csv, item.case): item for item in COVERAGE + ADDITIONAL_COVERAGE}
 
 
 # ── the published page ────────────────────────────────────────────────
