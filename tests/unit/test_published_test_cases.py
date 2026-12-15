@@ -17,6 +17,8 @@ import pytest
 
 import build_test_cases_page as builder
 from shopsmart.testcases import (
+    ADDITIONAL_COVERAGE,
+    ADDITIONAL_CSV_FILES,
     AUTOMATED_WITHOUT_A_CASE,
     COMBINED_COLUMNS,
     COMBINED_FILENAME,
@@ -26,6 +28,7 @@ from shopsmart.testcases import (
     FEATURED_CASE,
     PREVIEW_CASES,
     TEST_CASES_DIR,
+    additional_cases,
     all_cases,
     combined_rows,
     counts,
@@ -95,7 +98,9 @@ def test_every_automated_test_is_either_mapped_or_explained():
         for line in suite_source().splitlines()
         if line.startswith("def test_")
     }
-    accounted = {item.test for item in COVERAGE} | set(AUTOMATED_WITHOUT_A_CASE)
+    accounted = {item.test for item in COVERAGE + ADDITIONAL_COVERAGE} | set(
+        AUTOMATED_WITHOUT_A_CASE
+    )
     assert in_suite <= accounted, (
         f"tests missing from the coverage story: {sorted(in_suite - accounted)}"
     )
@@ -237,3 +242,87 @@ def test_the_readme_numbers_match_the_derived_counts():
             f"README.md no longer says {sentence!r}. The derived counts are "
             f"{total} — update the README, not this test."
         )
+
+
+# ── the cases added after the exercise ────────────────────────────────
+#
+# They share the originals' format but not their claim: they are not TestRail
+# exports, so they get no checksum, and they must stay out of every count the
+# pages and the README attribute to the originals.
+@pytest.mark.parametrize("filename", ADDITIONAL_CSV_FILES)
+def test_every_additional_csv_uses_the_original_columns(filename):
+    rows = read_cases(filename)
+    assert rows, f"{filename} has no rows"
+    assert list(rows[0].keys()) == EXPECTED_COLUMNS
+
+
+def test_additional_csvs_are_kept_apart_from_the_originals():
+    assert not set(ADDITIONAL_CSV_FILES) & set(CSV_FILES)
+    assert not set(ADDITIONAL_CSV_FILES) & set(ORIGINAL_DIGESTS)
+    assert COMBINED_FILENAME not in ADDITIONAL_CSV_FILES
+    original_titles = {row["Title"] for _, _, row in all_cases()}
+    for filename, _, row in additional_cases():
+        assert row["Title"] not in original_titles, (
+            f"{filename}: {row['Title']!r} duplicates an original case title"
+        )
+
+
+def test_additional_cases_are_complete_smoke_cases():
+    for filename, index, row in additional_cases():
+        for column in ("Title", "Steps", "Expected Result", "Priority", "Type"):
+            assert row[column].strip(), f"{filename} row {index} has an empty {column}"
+        assert row["Type"] == "Smoke", f"{filename} row {index} is not a smoke case"
+        assert row["Title"].startswith("Smoke: "), (
+            f"{filename} row {index} title should start with 'Smoke: '"
+        )
+        assert row["Priority"] in {"Critical", "High", "Medium", "Low"}
+
+
+TYPOGRAPHIC = ("\u2014", "\u2013", "\u2018", "\u2019", "\u201c", "\u201d")
+
+
+@pytest.mark.parametrize("filename", ADDITIONAL_CSV_FILES)
+def test_additional_csvs_are_plain_ascii_punctuation(filename):
+    """New files are written plain, not normalised at render time."""
+    text = (TEST_CASES_DIR / filename).read_text(encoding="utf-8")
+    found = [ch for ch in TYPOGRAPHIC if ch in text]
+    assert not found, f"{filename} contains typographic punctuation: {found!r}"
+
+
+@pytest.mark.parametrize("item", ADDITIONAL_COVERAGE, ids=lambda c: c.test)
+def test_every_additional_mapped_case_and_test_exist(item):
+    assert item.csv in ADDITIONAL_CSV_FILES
+    titles = {row["Title"] for row in read_cases(item.csv)}
+    assert item.case in titles, f"{item.csv} has no case titled {item.case!r}"
+    assert f"def {item.test}(" in suite_source(), (
+        f"{item.case!r} is marked automated by {item.test}, which does not exist"
+    )
+
+
+def test_additional_cases_do_not_change_the_original_counts():
+    """The 54 / 19 / 9 figures describe the originals and must not absorb additions."""
+    total = counts()
+    assert total["cases"] == len(all_cases())
+    assert total["automated"] == len(COVERAGE)
+
+
+def test_the_full_page_renders_every_additional_case():
+    page = builder.build()
+    for filename, _, row in additional_cases():
+        assert builder.esc(row["Title"]) in page
+        assert f'href="test-cases/{filename}"' in page
+
+
+def test_the_readme_states_the_additional_count():
+    added = len(additional_cases())
+    assert (
+        f"{NUMBER_WORDS[added].capitalize()} smoke cases added after the exercise"
+        in readme_prose()
+    )
+
+
+@pytest.mark.parametrize("name", ["test-cases.html", "index.html"])
+def test_rendered_pages_have_no_typographic_punctuation(name):
+    text = (REPO_ROOT / name).read_text(encoding="utf-8")
+    found = [ch for ch in TYPOGRAPHIC if ch in text]
+    assert not found, f"{name} contains typographic punctuation: {found!r}"

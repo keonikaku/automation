@@ -489,7 +489,7 @@ assert products.result_count() == 0</div>
       Search ignored the active category filter: filter to Women, search, and results came back from
       every category. Rather than log it and move on, the issue was traced into coverage:
       <code>CAT-16</code>, <code>CAT-17</code> and <code>CAT-18</code>
-      pin the behaviour from different angles, and <b>the smoke suite is this one case</b>.
+      pin the behaviour from different angles, and <b>the original smoke suite is this one case</b>.
       A one-case smoke suite is a decision, not a thin result: smoke exists to answer
       "is this build worth testing?", and the fastest honest answer here was the
       regression most likely to make the catalog useless.

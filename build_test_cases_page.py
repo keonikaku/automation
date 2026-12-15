@@ -19,6 +19,7 @@ import re
 from pathlib import Path
 
 from shopsmart.testcases import (
+    ADDITIONAL_CSV_FILES,
     COMBINED_FILENAME,
     CSV_FILES,
     FEATURED_CASE,
@@ -134,17 +135,13 @@ def render_row(filename: str, index: int, row: dict[str, str]) -> str:
       </tr>"""
 
 
-def build() -> str:
-    total = counts()
-    sections = []
-
-    for filename in CSV_FILES:
-        rows = read_cases(filename)
-        body = "\n".join(
-            render_row(filename, index, row) for index, row in enumerate(rows, start=1)
-        )
-        plural = "s" if len(rows) != 1 else ""
-        sections.append(f"""  <div class="section-head" id="{SECTION_PREFIX[filename].lower()}">
+def render_section(filename: str) -> str:
+    rows = read_cases(filename)
+    body = "\n".join(
+        render_row(filename, index, row) for index, row in enumerate(rows, start=1)
+    )
+    plural = "s" if len(rows) != 1 else ""
+    return f"""  <div class="section-head" id="{SECTION_PREFIX[filename].lower()}">
     <h2>{SECTION_TITLES[filename]}</h2>
     <span>{len(rows)} case{plural} ·
       <a href="test-cases/{filename}" download><code>{filename}</code></a></span>
@@ -163,7 +160,39 @@ def build() -> str:
       </tbody>
     </table>
   </div>
-""")
+"""
+
+
+def build_additional(original_count: int) -> str:
+    """The post-exercise cases: their own panel and sections, outside the counts."""
+    if not ADDITIONAL_CSV_FILES:
+        return ""
+    added = sum(len(read_cases(f)) for f in ADDITIONAL_CSV_FILES)
+    links = "\n".join(
+        f'      <a class="dl" href="test-cases/{name}" download><code>{name}</code></a>'
+        for name in ADDITIONAL_CSV_FILES
+    )
+    sections = "\n".join(render_section(f) for f in ADDITIONAL_CSV_FILES)
+    return f"""  <div class="note-panel" id="additional" style="margin-top:34px;">
+    <h2>Added after the exercise: {added} more smoke cases</h2>
+    <p>
+      These were added after the TestRail export, in the same six columns, to give the smoke
+      suite a case for each core journey: login, search, add to cart, the contact form and
+      registration. They are <b>not part of the {original_count} originals</b> and are not
+      counted in any number above or in the combined CSV, so those figures still describe
+      exactly what was authored during the exercise.
+    </p>
+    <div class="dl-row">
+{links}
+    </div>
+  </div>
+
+{sections}"""
+
+
+def build() -> str:
+    total = counts()
+    sections = [render_section(filename) for filename in CSV_FILES]
 
     downloads = "\n".join(
         f'      <a class="dl" href="test-cases/{name}" download><code>{name}</code></a>'
@@ -173,6 +202,7 @@ def build() -> str:
         combined=COMBINED_FILENAME,
         downloads=downloads,
         sections="\n".join(sections),
+        additional=build_additional(total["cases"]),
         not_automated=total["cases"] - total["automated"],
         **total,
     )
@@ -379,13 +409,14 @@ family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
   </div>
 
 {sections}
+{additional}
 
   <footer>
     <strong style="color:var(--txt)">Keoni Kakugawa</strong> · QA &amp; Release Management Leader ·
     <a href="https://github.com/keonikaku/automation">github.com/keonikaku/automation</a> ·
     <a href="https://keonikaku.github.io">Portfolio</a>
     <p class="note">
-      This page and the combined CSV are generated from the four original files by
+      This page is generated from the CSVs, and the combined CSV from the four originals, by
       <a href="https://github.com/keonikaku/automation/blob/main/build_test_cases_page.py"><code>\
 build_test_cases_page.py</code></a>, so they cannot drift from them; a unit test re-renders both and
       fails the build if what is committed disagrees with the data. The automated-coverage mapping is
@@ -465,7 +496,7 @@ def build_preview() -> str:
       Search ignored the active category filter: filter to Women, search, and results came back from
       every category. Rather than log it and move on, the issue was traced into coverage:
       {" and ".join([", ".join(traced_refs[:-1]), traced_refs[-1]]) if len(traced_refs) > 1 else traced_refs[0]}
-      pin the behaviour from different angles, and <b>the smoke suite is this one case</b>.
+      pin the behaviour from different angles, and <b>the original smoke suite is this one case</b>.
       A one-case smoke suite is a decision, not a thin result: smoke exists to answer
       "is this build worth testing?", and the fastest honest answer here was the
       regression most likely to make the catalog useless.
