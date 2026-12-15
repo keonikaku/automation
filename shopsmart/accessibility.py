@@ -43,16 +43,18 @@ BLOCKING_IMPACTS = frozenset({"critical", "serious"})
 #: new unnamed button anywhere else still fails.
 #:
 #: ``color-contrast`` (serious): the orange-on-white prices and the active
-#: header link. Accepted rule-wide because the offending elements are every
-#: product price on the listing, and their selectors are positional
-#: (``nth-child``) — pinning them would make the test fail whenever the
-#: catalogue changed, which is not an accessibility regression.
+#: header link. On the login page only the header link fails, so it is pinned
+#: to that element. On the product listing it is accepted rule-wide because
+#: the offending elements are every product price on the listing, and
+#: their selectors are positional (``nth-child``) — pinning them would make
+#: the test fail whenever the catalogue changed, which is not an
+#: accessibility regression.
 KnownViolations = Mapping[str, frozenset[str] | None]
 
 KNOWN_VIOLATIONS: dict[str, KnownViolations] = {
     "login": {
         "button-name": frozenset({"#subscribe"}),
-        "color-contrast": None,
+        "color-contrast": frozenset({'a[href$="login"]'}),
     },
     "products": {
         "button-name": frozenset({"#subscribe", "#submit_search"}),

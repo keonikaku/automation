@@ -60,9 +60,9 @@ what is not automated, is published in `test-cases.html`.
 
 | Environment | What runs | Notes |
 |---|---|---|
-| Developer machine (macOS) | Everything, including native iOS | The committed visual baseline is from here |
+| Developer machine (macOS) | Everything, including native iOS | A macOS visual baseline is committed here |
 | GitHub Actions `ubuntu-latest`, every push and PR | Lint, format, unit tests, collection integrity | No browser binaries, no network to the site |
-| GitHub Actions `ubuntu-latest`, on demand | `pytest -m ui` against the live site | No Linux visual baseline is committed yet, so `test_13` fails here until one is reviewed and committed |
+| GitHub Actions `ubuntu-24.04`, on demand | `pytest -m ui` against the live site | Pinned because Playwright does not yet support the newer `ubuntu-latest` image. The Linux visual baseline is committed |
 | Target | The public production practice site | There is no staging environment. `SHOPSMART_BASE_URL` can point the suite at another host |
 
 The browser is Chromium only. Mobile web is Playwright's iPhone 13 device
