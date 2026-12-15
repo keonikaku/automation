@@ -87,9 +87,9 @@ jobs:
 
           echo "default=$default unit=$unit ui=$ui native=$native"
 
-          # The web suite is 10 tests. If that number moves, it moves in a
+          # The web suite is 11 tests. If that number moves, it moves in a
           # commit that says so.
-          [ "$ui" -eq 10 ] || { echo "expected 10 ui tests, found $ui"; exit 1; }
+          [ "$ui" -eq 11 ] || { echo "expected 11 ui tests, found $ui"; exit 1; }
 
           # Exactly one native test, and it must not be collected by default —
           # a clean clone has no Appium server to talk to.

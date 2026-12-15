@@ -25,7 +25,7 @@ pytest
 
 That is the whole setup. No account to create, no credentials to supply, no
 `.env` to fill in — the suite registers the accounts it needs and deletes them
-again. `pytest` runs the unit suite and the 10 web tests; the native iOS test is
+again. `pytest` runs the unit suite and the 11 web tests; the native iOS test is
 deselected by default because it needs macOS and a running Appium server.
 
 **Watch it run:**
@@ -63,6 +63,7 @@ Web suite — `tests/ui/`:
 | test_08_invalid_login | Negative | Unregistered account is rejected |
 | test_09_empty_login_fields | Negative | Empty form does not submit |
 | test_10_search_no_results | Negative | Non-matching term returns nothing |
+| test_12_api_product_is_searchable_in_ui | API + UI | A product from `GET /api/productsList` is found by UI search, at the API's price |
 
 Native — `tests/native/`:
 
@@ -83,6 +84,7 @@ automation/
 │   ├── ci.yml                  # deterministic gate — every push and PR
 │   └── e2e-scheduled.yml       # live web suite, on demand, reported not gated
 ├── shopsmart/
+│   ├── api.py                  # product API client (Playwright request context)
 │   ├── config.py               # settings resolution (headless default, base URL)
 │   ├── ios.py                  # Simulator discovery — no hardcoded UDIDs
 │   └── pages/                  # page objects; the only place selectors live
@@ -146,7 +148,7 @@ from the derived counts. Regenerate with `python build_test_cases_page.py`.
 
 **Recording is a separate program from testing.** Each test in `tests/ui/` gets
 a fresh browser context, because isolation is what makes a test mean anything.
-That produces ten short clips of a browser starting up, which shows nothing. So
+That produces one short clip per test of a browser starting up, which shows nothing. So
 `demo/` holds runners that drive the *same page objects* through one continuous
 session for the camera. The suite was not loosened to get a better video; a
 second caller of the same framework was added. Run them with

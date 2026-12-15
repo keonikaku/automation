@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 from playwright.sync_api import Locator
 
 from shopsmart.config import BASE_URL
@@ -19,6 +21,11 @@ class ProductsPage(BasePage):
     #: how the suite tells "results returned" from "no results" — the heading
     #: renders either way, so asserting on the heading alone proves nothing.
     RESULT_CARDS = ".features_items .product-image-wrapper"
+
+    #: Inside a card. ``.productinfo`` is the visible face; ``.product-overlay``
+    #: repeats the same text for the hover state and is deliberately not used.
+    CARD_NAME = ".productinfo p"
+    CARD_PRICE = ".productinfo h2"
 
     ADD_TO_CART = ".add-to-cart"
     VIEW_CART = "View Cart"
@@ -40,6 +47,29 @@ class ProductsPage(BasePage):
     def result_count(self) -> int:
         """How many product cards the results grid is showing."""
         return self.result_cards.count()
+
+    def result_names(self) -> list[str]:
+        """The product name on every result card, in page order."""
+        return [
+            name.strip()
+            for name in self.result_cards.locator(self.CARD_NAME).all_inner_texts()
+        ]
+
+    def result_card(self, name: str) -> Locator:
+        """The result card whose product name is exactly ``name``.
+
+        Exact, not substring: searching "Top" returns "Blue Top" and "Winter
+        Top", and a substring match would let either one satisfy a check meant
+        for the other.
+        """
+        exact = re.compile(rf"^\s*{re.escape(name)}\s*$")
+        return self.result_cards.filter(
+            has=self.page.locator(self.CARD_NAME, has_text=exact)
+        )
+
+    def result_price(self, name: str) -> Locator:
+        """The price shown on the result card for ``name``."""
+        return self.result_card(name).locator(self.CARD_PRICE)
 
     def add_first_product_to_cart(self):
         """Add the first listed product, then follow the modal into the cart."""

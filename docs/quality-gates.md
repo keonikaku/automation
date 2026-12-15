@@ -97,7 +97,7 @@ Enforced in the `Collection integrity` step of `ci.yml`:
 
 | Assertion | Threshold | Rationale |
 |---|---|---|
-| UI tests collected | exactly `10` | The web suite is a known size. Moving it is a deliberate act that edits this number in the same commit. |
+| UI tests collected | exactly `11` | The web suite is a known size. Moving it is a deliberate act that edits this number in the same commit. |
 | Native tests collected | exactly `1` | |
 | Native tests collected by default | `0` | A clean clone must run `pytest` with no Appium server. |
 | `default == unit + ui` | exact | Every test carries exactly one location marker, so nothing can arrive unmarked and be swept into the wrong job. |

@@ -110,6 +110,19 @@ def mobile_page(context_factory, settings: Settings) -> Page:
     return context_factory(device=settings.mobile_device).new_page()
 
 
+@pytest.fixture
+def api_request(playwright, settings: Settings):
+    """A Playwright HTTP client for the practice site's JSON API.
+
+    Separate from any browser context on purpose: it shares no cookies with the
+    page under test, so an API fact and a UI fact are two independent
+    observations rather than one session reporting on itself.
+    """
+    request = playwright.request.new_context(base_url=settings.base_url)
+    yield request
+    request.dispose()
+
+
 # ── test data ─────────────────────────────────────────────────────────
 @pytest.fixture
 def registered_account(context_factory, settings: Settings):

@@ -205,6 +205,8 @@ AUTOMATED_WITHOUT_A_CASE = {
     "an empty password separately; this test submits both empty at once.",
     "test_11_ios_native": "Different application — the Sauce Labs demo app, not "
     "the site these cases describe.",
+    "test_12_api_product_is_searchable_in_ui": "API-to-UI agreement. The published "
+    "cases describe the storefront only; none mentions the product API.",
 }
 
 
