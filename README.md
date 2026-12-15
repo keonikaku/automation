@@ -29,8 +29,8 @@ pytest
 
 That is the whole setup. No account to create, no credentials to supply, no
 `.env` to fill in — the suite registers the accounts it needs and deletes them
-again. `pytest` runs the unit suite and the 14 web tests (15 collected, because the
-accessibility test runs once per page); the native iOS test is
+again. `pytest` runs the unit suite and the 15 web tests (18 collected, because the
+accessibility test runs once per page and the search table runs once per term); the native iOS test is
 deselected by default because it needs macOS and a running Appium server.
 
 **Watch it run:**
@@ -77,6 +77,7 @@ Web suite — `tests/ui/`:
 | test_13_products_first_row_matches_baseline | Visual | Product grid's first row matches the committed baseline (ads blocked, scoped to the grid) |
 | test_14_purchase_funnel | End to end | Log in, search, add to cart, verify cart line and price, check out, pay (mock form) |
 | test_15_no_new_serious_accessibility_violations | Accessibility | axe-core WCAG 2.1 A/AA scan of login and product listing. Reports all violations and fails on new critical/serious ones |
+| test_16_search_terms_return_the_expected_results | Data-driven | One parametrized test over a table of search terms (matching, partial, no match), asserting result counts and names |
 
 Native — `tests/native/`:
 

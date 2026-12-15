@@ -216,6 +216,12 @@ AUTOMATED_WITHOUT_A_CASE = {
     "coverage counts and is a separate, deliberate change.",
     "test_15_no_new_serious_accessibility_violations": "Accessibility regression "
     "guard. No published case covers accessibility.",
+    "test_16_search_terms_return_the_expected_results": "A data-driven extension of "
+    "the two search cases, which stay mapped to test_02_search and "
+    "test_10_search_no_results. It also asserts each result's name contains the "
+    "term, but it still does not prove that every matching product in the "
+    "catalogue came back, so the 'results match search term across full catalog' "
+    "case is not upgraded from Partial.",
 }
 
 
