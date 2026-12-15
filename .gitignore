@@ -20,5 +20,7 @@ venv/
 # recording is therefore always a deliberate act, never a side effect.
 recordings/*.webm
 recordings/*.mp4
+# Visual-regression actual/diff images written when a snapshot test fails.
+recordings/visual/
 report.html
 test_results.png

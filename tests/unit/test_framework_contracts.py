@@ -19,8 +19,10 @@ from shopsmart.pages import (
     BasePage,
     CartPage,
     CategoryPage,
+    CheckoutPage,
     ContactPage,
     LoginPage,
+    PaymentPage,
     ProductsPage,
     SignupPage,
 )
@@ -32,8 +34,10 @@ WALKTHROUGH_PAGE = REPO_ROOT / "index.html"
 PAGE_CLASSES = [
     CartPage,
     CategoryPage,
+    CheckoutPage,
     ContactPage,
     LoginPage,
+    PaymentPage,
     ProductsPage,
     SignupPage,
 ]

@@ -13,6 +13,10 @@ it is asked to; it can go amber for reasons no commit here controls, so it
 reports rather than gates. Only the first is published on the portfolio site. The reasoning is in
 [`docs/quality-gates.md`](docs/quality-gates.md).
 
+![Playwright driving the practice store in Chromium: a product is added to the cart, the "Added!" confirmation appears, the shopping cart page lists Blue Top at Rs. 500, and the run continues to further pages and a second add-to-cart](docs/img/web-walkthrough-cart.gif)
+
+*A 7-second excerpt at real speed, trimmed and converted to GIF but otherwise unedited, from the 2026-07-28 recording of the web suite running against the public practice site. The full recording is on the [walkthrough page](https://keonikaku.github.io/automation/).*
+
 ## Quick start
 
 ```bash
@@ -25,7 +29,8 @@ pytest
 
 That is the whole setup. No account to create, no credentials to supply, no
 `.env` to fill in — the suite registers the accounts it needs and deletes them
-again. `pytest` runs the unit suite and the 10 web tests; the native iOS test is
+again. `pytest` runs the unit suite and the 14 web tests (15 collected, because the
+accessibility test runs once per page); the native iOS test is
 deselected by default because it needs macOS and a running Appium server.
 
 **Watch it run:**
@@ -49,6 +54,11 @@ Headless is the default so the suite runs unattended.
 
 ## Test coverage
 
+Scope, approach, risks, environments, entry and exit criteria, and what is
+**not** covered (no performance, security or cross-browser testing) are in
+[`docs/test-strategy.md`](docs/test-strategy.md).
+
+
 Web suite — `tests/ui/`:
 
 | Test | Type | Description |
@@ -63,6 +73,10 @@ Web suite — `tests/ui/`:
 | test_08_invalid_login | Negative | Unregistered account is rejected |
 | test_09_empty_login_fields | Negative | Empty form does not submit |
 | test_10_search_no_results | Negative | Non-matching term returns nothing |
+| test_12_api_product_is_searchable_in_ui | API + UI | A product from `GET /api/productsList` is found by UI search, at the API's price |
+| test_13_products_first_row_matches_baseline | Visual | Product grid's first row matches the committed baseline (ads blocked, scoped to the grid) |
+| test_14_purchase_funnel | End to end | Log in, search, add to cart, verify cart line and price, check out, pay (mock form) |
+| test_15_no_new_serious_accessibility_violations | Accessibility | axe-core WCAG 2.1 A/AA scan of login and product listing. Reports all violations and fails on new critical/serious ones |
 
 Native — `tests/native/`:
 
@@ -83,13 +97,18 @@ automation/
 │   ├── ci.yml                  # deterministic gate — every push and PR
 │   └── e2e-scheduled.yml       # live web suite, on demand, reported not gated
 ├── shopsmart/
+│   ├── accessibility.py        # axe-core scan, report, known-violation rules
+│   ├── ads.py                  # request-level ad blocking, opt-in per test
+│   ├── api.py                  # product API client (Playwright request context)
 │   ├── config.py               # settings resolution (headless default, base URL)
 │   ├── ios.py                  # Simulator discovery — no hardcoded UDIDs
+│   ├── visual.py               # screenshot comparison against committed baselines
 │   └── pages/                  # page objects; the only place selectors live
 ├── tests/
 │   ├── conftest.py             # browser, context, page and account fixtures
 │   ├── unit/                   # deterministic — no network, no browser
 │   ├── ui/                     # Playwright web tests
+│   │   └── snapshots/          # visual baselines, one per platform
 │   └── native/                 # Appium iOS
 ├── conftest.py                 # CLI options and location-based markers
 ├── pytest.ini                  # markers, default deselection, strict config
@@ -104,6 +123,7 @@ automation/
 │   ├── record_web_walkthrough.py   # the whole web flow in one browser session
 │   └── record_ios_walkthrough.py   # simctl capture while Appium drives the app
 ├── docs/quality-gates.md       # what must be green before a change lands, and why
+├── docs/test-strategy.md       # scope, risks, environments, entry/exit, not covered
 ├── index.html                  # walkthrough page — the published recordings
 └── recordings/                 # raw run output (gitignored)
     └── published/              # curated recordings backing the page (tracked)
@@ -146,7 +166,7 @@ from the derived counts. Regenerate with `python build_test_cases_page.py`.
 
 **Recording is a separate program from testing.** Each test in `tests/ui/` gets
 a fresh browser context, because isolation is what makes a test mean anything.
-That produces ten short clips of a browser starting up, which shows nothing. So
+That produces one short clip per test of a browser starting up, which shows nothing. So
 `demo/` holds runners that drive the *same page objects* through one continuous
 session for the camera. The suite was not loosened to get a better video; a
 second caller of the same framework was added. Run them with
@@ -168,10 +188,48 @@ Everything is optional; every default works on a clean clone.
 | `SLOW_MO` | `0` | milliseconds of delay between actions, for watching a run |
 | `RECORD_VIDEO` | `1` | `0` disables video recording |
 | `SHOPSMART_BASE_URL` | the practice site | point the suite at another host |
+| `UPDATE_SNAPSHOTS` | unset | `1` rewrites visual baselines instead of comparing against them |
 | `MOBILE_DEVICE` | `iPhone 13` | Playwright device descriptor for mobile tests |
 | `IOS_DEVICE_NAME` | `iPhone 17` | preferred Simulator model |
 | `IOS_UDID` | unset | pin a specific Simulator, skipping discovery |
 | `APPIUM_SERVER` | `http://127.0.0.1:4723` | Appium endpoint |
+
+## Accessibility
+
+`test_15_no_new_serious_accessibility_violations` injects axe-core (bundled
+by `axe-playwright-python`) into the login page and the product listing and
+runs only the WCAG 2.0/2.1 level A and AA rules.
+
+The practice site does **not** meet WCAG 2.1 AA. Asserting zero violations
+would fail on every run, and asserting nothing would make the scan
+decoration. So the test prints every violation it finds, at every impact
+level, and fails only when a critical or serious violation appears that is not
+on the documented known list in `shopsmart/accessibility.py`. That list was
+recorded on 2026-12-14 against axe-core 4.14.1. It is a regression guard, not
+a compliance claim, and it is not a substitute for a manual accessibility
+review.
+
+## Visual regression
+
+`test_13_products_first_row_matches_baseline` compares a screenshot of the
+product grid's heading and first row of cards against a PNG committed in
+`tests/ui/snapshots/`. Python Playwright has no `to_have_screenshot()` (that
+lives only in the Node.js test runner), so `shopsmart/visual.py` does the
+comparison with Pillow: a per-channel noise threshold, then a tight cap on the
+fraction of pixels allowed to differ.
+
+- **Scoped, not full page.** A full-page capture of the practice site is mostly
+  third-party ads. The test blocks the ad networks at the request level
+  (`shopsmart/ads.py`) and captures only the grid.
+- **One baseline per platform.** Fonts rasterise differently on macOS and
+  Linux, so baselines are named `<name>-chromium-<platform>.png`. The committed
+  baseline is **macOS only**. On Linux, including the on demand E2E job, the
+  test fails by design until a Linux baseline is committed. It never writes its
+  own baseline and passes. The candidate image is saved to `recordings/visual/`
+  and uploaded with the run's artifacts, so that run produces the file to
+  review and commit.
+- **Updating.** `UPDATE_SNAPSHOTS=1 pytest -m ui -k test_13` rewrites the
+  baseline for the current platform. Review the image before committing it.
 
 ## Screen recording
 
@@ -211,8 +269,8 @@ produces one on every execution and uploads it as a build artifact.
 
 ## Tools
 
-Python 3.12–3.14 · Playwright · pytest · pytest-html · Appium (native iOS) ·
-ruff · GitHub Actions
+Python 3.12–3.14 · Playwright · pytest · pytest-html · axe-core (via
+axe-playwright-python) · Pillow · Appium (native iOS) · ruff · GitHub Actions
 
 Versions are pinned in `requirements.txt` and `requirements-dev.txt`; CI proves
 the pin set installs on Python 3.12 and 3.13 on a machine that is not the

@@ -39,6 +39,12 @@ def test_video_recording_is_on_by_default_and_can_be_disabled():
     assert load_settings(env={"RECORD_VIDEO": "0"}).record_video is False
 
 
+def test_snapshots_are_compared_by_default_and_rewritten_only_on_request():
+    """A visual baseline must never be overwritten as a side effect of a run."""
+    assert load_settings(env={}).update_snapshots is False
+    assert load_settings(env={"UPDATE_SNAPSHOTS": "1"}).update_snapshots is True
+
+
 def test_slow_mo_defaults_to_zero_and_rejects_nonsense():
     assert load_settings(env={}).slow_mo == 0
     assert load_settings(env={"SLOW_MO": "250"}).slow_mo == 250

@@ -223,7 +223,7 @@
     <div class="stat"><span class="k">Recorded</span><span class="v">2026-07-28</span></div>
     <div class="stat"><span class="k">Web walkthrough</span><span class="v ok">8 steps · all passed</span></div>
     <div class="stat"><span class="k">Native iOS</span><span class="v ok">passed</span></div>
-    <div class="stat"><span class="k">Suite size</span><span class="v">10 web · 1 native</span></div>
+    <div class="stat"><span class="k">Suite size</span><span class="v">14 web · 1 native</span></div>
     <div class="stat"><span class="k">Runner</span><span class="v">pytest 9.0.3 · Python 3.14</span></div>
     <div class="stat"><span class="k">Browser</span><span class="v">Chromium (headless)</span></div>
   </div>
@@ -413,7 +413,7 @@ assert products.result_count() == 0</div>
   <div class="gaps">
     <div class="section-head">
       <h2>Not in this set</h2>
-      <span>two tests exist in the suite but are not in either video</span>
+      <span>six tests exist in the suite but are not in either video</span>
     </div>
     <div class="gap-list">
 
@@ -431,6 +431,41 @@ assert products.result_count() == 0</div>
         <p>Submits the login form with both fields empty and verifies the browser stays put: the field's own
         required/type=email validation blocks the submit. The entire result is that nothing happens, which
         makes for a real test and a useless three seconds of video. It runs in the suite and in CI.</p>
+      </div>
+
+      <div class="gap">
+        <span class="why">Added after the recording</span>
+        <h3>test_12_api_product_is_searchable_in_ui</h3>
+        <p>Reads the product list from the site's JSON API through a Playwright request context, takes the
+        first product with a unique name, searches for it in the storefront and asserts exactly one result card
+        with that name, at the API's price. Written after these videos were recorded; it runs in the on demand
+        E2E job.</p>
+      </div>
+
+      <div class="gap">
+        <span class="why">Added after the recording</span>
+        <h3>test_13_products_first_row_matches_baseline</h3>
+        <p>Visual regression: the product grid's heading and first row of cards, compared pixel by pixel with a
+        committed baseline. Ads are blocked at the network level and the capture is scoped to the grid, because
+        a full-page screenshot of this site is mostly third-party ads. Baselines are per platform; the committed
+        one is macOS.</p>
+      </div>
+
+      <div class="gap">
+        <span class="why">Added after the recording</span>
+        <h3>test_14_purchase_funnel</h3>
+        <p>The signed-in purchase journey: log in with a throwaway account, search, add to cart, check the cart
+        line's name, price, quantity and total, review the order at checkout, and pay on the site's mock payment
+        form. The price is read from the search result and every later step must agree with it.</p>
+      </div>
+
+      <div class="gap">
+        <span class="why">Added after the recording</span>
+        <h3>test_15_no_new_serious_accessibility_violations</h3>
+        <p>Runs axe-core's WCAG 2.1 A/AA rules on the login page and the product listing and prints every
+        violation it finds. The site does not meet WCAG 2.1 AA, so the test fails only when a critical or serious
+        violation appears that is not on a documented known list. It is a regression guard, not a compliance
+        claim.</p>
       </div>
 
     </div>
