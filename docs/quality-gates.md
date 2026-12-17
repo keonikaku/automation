@@ -109,7 +109,16 @@ Enforced in the `Collection integrity` step of `ci.yml`:
 
 `e2e-scheduled.yml`. Manual dispatch only, triggered by a person. Runs
 `pytest -m ui` against the live site, headless, with video recording on, and
-uploads the HTML report and the `.webm` recordings as artifacts.
+uploads the HTML report, the `.webm` recordings and any visual-test candidate
+images as artifacts.
+
+**Browser matrix.** One dispatch runs the suite three times, once per engine:
+Chromium, Firefox and WebKit, each as its own job with its own artifact
+(`e2e-run-<n>-<browser>`). The matrix is `fail-fast: false`, so a failure on
+one engine never cancels the others and every engine reports. The engine is
+chosen by `BROWSER` (or `pytest --browser`); an unknown name is an error, not a
+silent fall back to Chromium, because a run asked for Firefox that quietly
+ran Chromium would claim cross-browser coverage that never happened.
 
 **Retries.** The run uses `--reruns 2 --reruns-delay 5`. That is a judgement
 call and here is the reasoning: an ad overlay or a 502 from a free practice

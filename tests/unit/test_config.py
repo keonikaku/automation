@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from shopsmart.config import BASE_URL, Settings, as_bool, load_settings
+from shopsmart.config import BASE_URL, BROWSERS, Settings, as_bool, load_settings
 
 
 def test_default_is_headless():
@@ -80,3 +80,24 @@ def test_no_credential_is_read_from_the_environment():
     settings = load_settings(env=hostile)
     assert "hunter2" not in repr(settings)
     assert "someone@example.com" not in repr(settings)
+
+
+def test_chromium_is_the_default_browser():
+    assert load_settings(env={}).browser == "chromium"
+    assert load_settings(env={"BROWSER": ""}).browser == "chromium"
+
+
+@pytest.mark.parametrize("name", BROWSERS)
+def test_every_supported_browser_can_be_chosen(name):
+    assert load_settings(env={"BROWSER": name.upper()}).browser == name
+
+
+def test_browser_flag_wins_over_the_environment():
+    """An explicit --browser beats a stale exported variable."""
+    assert load_settings(env={"BROWSER": "webkit"}, browser="firefox").browser == "firefox"
+
+
+def test_an_unknown_browser_is_an_error_not_a_silent_chromium_run():
+    """A run asked for a browser must run on it, or fail; never fall back."""
+    with pytest.raises(ValueError, match="Unknown browser 'edge'"):
+        load_settings(env={"BROWSER": "edge"})

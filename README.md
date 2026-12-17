@@ -41,6 +41,14 @@ pytest --headed -m ui    # just the browser tests
 SLOW_MO=250 pytest --headed -m ui
 ```
 
+**Another browser:** Chromium is the default. Firefox and WebKit run the same
+suite:
+
+```bash
+playwright install firefox webkit
+pytest -m ui --browser firefox    # or: BROWSER=webkit pytest -m ui
+```
+
 Headless is the default so the suite runs unattended.
 
 ## What runs where
@@ -48,14 +56,14 @@ Headless is the default so the suite runs unattended.
 | | Command | Needs |
 |---|---|---|
 | Deterministic checks | `pytest -m unit` | nothing but Python |
-| Web suite (desktop + mobile) | `pytest -m ui` | Chromium, network |
+| Web suite (desktop + mobile) | `pytest -m ui` | Chromium (or `--browser firefox` / `webkit`), network |
 | Native iOS | `pytest -m native` | macOS, Xcode, a booted Simulator, `appium` running |
 | Everything except native | `pytest` | Chromium, network |
 
 ## Test coverage
 
 Scope, approach, risks, environments, entry and exit criteria, and what is
-**not** covered (no performance, security or cross-browser testing) are in
+**not** covered (no performance or security testing; three browser engines, not real devices) are in
 [`docs/test-strategy.md`](docs/test-strategy.md).
 
 
@@ -189,6 +197,7 @@ Everything is optional; every default works on a clean clone.
 | Variable | Default | Effect |
 |---|---|---|
 | `HEADED` | unset | `1` shows the browser window (same as `--headed`) |
+| `BROWSER` | `chromium` | `firefox` or `webkit` runs the web suite on that engine (same as `--browser`). Anything else is an error |
 | `SLOW_MO` | `0` | milliseconds of delay between actions, for watching a run |
 | `RECORD_VIDEO` | `1` | `0` disables video recording |
 | `SHOPSMART_BASE_URL` | the practice site | point the suite at another host |
@@ -225,15 +234,17 @@ fraction of pixels allowed to differ.
 - **Scoped, not full page.** A full-page capture of the practice site is mostly
   third-party ads. The test blocks the ad networks at the request level
   (`shopsmart/ads.py`) and captures only the grid.
-- **One baseline per platform.** Fonts rasterise differently on macOS and
-  Linux, so baselines are named `<name>-chromium-<platform>.png`. The committed
-  baseline is **macOS only**. On Linux, including the on demand E2E job, the
-  test fails by design until a Linux baseline is committed. It never writes its
-  own baseline and passes. The candidate image is saved to `recordings/visual/`
-  and uploaded with the run's artifacts, so that run produces the file to
-  review and commit.
+- **One baseline per browser and platform.** Fonts rasterise differently on
+  macOS and Linux, and in each engine, so baselines are named
+  `<name>-<browser>-<platform>.png`. Chromium has macOS and Linux baselines.
+  Firefox and WebKit have **macOS only**. On Linux, including their on demand
+  E2E jobs, the test fails by design until a Linux baseline is committed. It
+  never writes its own baseline and passes. The candidate image is saved to
+  `recordings/visual/` and uploaded with the run's artifacts, so that run
+  produces the file to review and commit.
 - **Updating.** `UPDATE_SNAPSHOTS=1 pytest -m ui -k test_13` rewrites the
-  baseline for the current platform. Review the image before committing it.
+  baseline for the current browser and platform (add `--browser firefox` or
+  `webkit` for those engines). Review the image before committing it.
 
 ## Screen recording
 

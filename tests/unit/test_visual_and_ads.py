@@ -66,7 +66,7 @@ def test_a_missing_baseline_fails_and_leaves_the_candidate(tmp_path):
     """A test must never pass by writing its own baseline."""
     with pytest.raises(AssertionError, match="No baseline example-chromium-testos.png"):
         snapshot(tmp_path, canvas())
-    assert (tmp_path / "out" / "example-actual.png").exists()
+    assert (tmp_path / "out" / "example-chromium-actual.png").exists()
     assert not (tmp_path / "snapshots").exists()
 
 
@@ -82,17 +82,31 @@ def test_a_mismatch_fails_and_leaves_actual_and_diff(tmp_path):
     ImageDraw.Draw(changed).rectangle([0, 0, 49, 49], fill="black")
     with pytest.raises(AssertionError, match="2500 pixels differ"):
         snapshot(tmp_path, changed)
-    assert (tmp_path / "out" / "example-actual.png").exists()
-    assert (tmp_path / "out" / "example-diff.png").exists()
+    assert (tmp_path / "out" / "example-chromium-actual.png").exists()
+    assert (tmp_path / "out" / "example-chromium-diff.png").exists()
 
 
 def test_baselines_are_named_per_platform():
     assert visual.baseline_path("grid", platform="linux").name == "grid-chromium-linux.png"
 
 
+@pytest.mark.parametrize("browser", ["chromium", "firefox", "webkit"])
+def test_baselines_are_named_per_browser(browser):
+    """Each engine renders fonts differently, so each has its own baseline."""
+    path = visual.baseline_path("grid", platform="linux", browser=browser)
+    assert path.name == f"grid-{browser}-linux.png"
+
+
+def test_a_baseline_for_one_browser_does_not_satisfy_another(tmp_path):
+    """A Chromium baseline must never be compared against a Firefox render."""
+    snapshot(tmp_path, canvas(), update=True)
+    with pytest.raises(AssertionError, match="No baseline example-firefox-testos.png"):
+        snapshot(tmp_path, canvas(), browser="firefox")
+
+
 def test_the_committed_baseline_is_a_readable_png():
     """Guard the guard: a corrupt or empty baseline would fail every live run."""
-    committed = sorted(visual.SNAPSHOT_DIR.glob("*-chromium-*.png"))
+    committed = sorted(visual.SNAPSHOT_DIR.glob("*-*-*.png"))
     assert committed, "no visual baseline is committed"
     for path in committed:
         with Image.open(path) as image:

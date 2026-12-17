@@ -6,8 +6,9 @@ part of it the suite needs: compare a PNG to a committed baseline with a
 tolerance, and on failure leave the actual image and a diff behind for a
 person to look at.
 
-Baselines are per platform, named ``<name>-chromium-<platform>.png``, because
-font rasterisation differs between macOS and Linux and a cross-platform
+Baselines are per browser and per platform, named
+``<name>-<browser>-<platform>.png``, because font rasterisation differs
+between macOS and Linux, and between Chromium, Firefox and WebKit; a shared
 baseline would need a tolerance loose enough to miss a real change. Same
 reasoning, and same naming scheme, as the Node runner.
 
@@ -89,8 +90,10 @@ def diff_image(
     return Image.composite(red, faded, _difference_mask(expected, actual, threshold))
 
 
-def baseline_path(name: str, platform: str = sys.platform) -> Path:
-    return SNAPSHOT_DIR / f"{name}-chromium-{platform}.png"
+def baseline_path(
+    name: str, platform: str = sys.platform, browser: str = "chromium"
+) -> Path:
+    return SNAPSHOT_DIR / f"{name}-{browser}-{platform}.png"
 
 
 def assert_matches_snapshot(
@@ -100,11 +103,12 @@ def assert_matches_snapshot(
     update: bool = False,
     max_ratio: float = MAX_DIFF_RATIO,
     platform: str = sys.platform,
+    browser: str = "chromium",
     output_dir: Path = OUTPUT_DIR,
     snapshot_dir: Path = SNAPSHOT_DIR,
 ) -> None:
     """Fail unless ``png`` matches the committed baseline called ``name``."""
-    baseline = snapshot_dir / baseline_path(name, platform).name
+    baseline = snapshot_dir / baseline_path(name, platform, browser).name
     actual = Image.open(io.BytesIO(png))
 
     if update:
@@ -114,12 +118,12 @@ def assert_matches_snapshot(
         return
 
     output_dir.mkdir(parents=True, exist_ok=True)
-    actual_path = output_dir / f"{name}-actual.png"
+    actual_path = output_dir / f"{name}-{browser}-actual.png"
 
     if not baseline.exists():
         actual_path.write_bytes(png)
         raise AssertionError(
-            f"No baseline {baseline.name} for platform {platform!r}. The candidate "
+            f"No baseline {baseline.name} for {browser} on {platform!r}. The candidate "
             f"was saved to {actual_path.name} in {output_dir.name}/ — review it, then "
             f"commit it to tests/ui/snapshots/ or rerun with UPDATE_SNAPSHOTS=1."
         )
@@ -131,7 +135,7 @@ def assert_matches_snapshot(
 
     actual_path.write_bytes(png)
     if result.same_size:
-        diff_path = output_dir / f"{name}-diff.png"
+        diff_path = output_dir / f"{name}-{browser}-diff.png"
         diff_image(expected, actual).save(diff_path)
         detail = (
             f"{result.differing_pixels} pixels differ ({result.ratio:.4%}, allowed "

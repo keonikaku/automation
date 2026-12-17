@@ -62,17 +62,32 @@ what is not automated, is published in `test-cases.html`.
 |---|---|---|
 | Developer machine (macOS) | Everything, including native iOS | A macOS visual baseline is committed here |
 | GitHub Actions `ubuntu-latest`, every push and PR | Lint, format, unit tests, collection integrity | No browser binaries, no network to the site |
-| GitHub Actions `ubuntu-24.04`, on demand | `pytest -m ui` against the live site | Pinned because Playwright does not yet support the newer `ubuntu-latest` image. The Linux visual baseline is committed |
+| GitHub Actions `ubuntu-24.04`, on demand | `pytest -m ui` against the live site, once per browser (Chromium, Firefox, WebKit) | Pinned because Playwright does not yet support the newer `ubuntu-latest` image. The Linux visual baseline is committed for Chromium only |
 | Target | The public production practice site | There is no staging environment. `SHOPSMART_BASE_URL` can point the suite at another host |
 
-The browser is Chromium only. Mobile web is Playwright's iPhone 13 device
-emulation in Chromium, not a real mobile browser.
+The suite runs on Chromium, Firefox and WebKit, the three engines Playwright
+ships. Chromium is the default locally (`BROWSER=firefox` or
+`pytest --browser firefox` picks another); the on demand E2E run covers all
+three. These are Playwright's builds of each engine, not branded Chrome, Firefox
+or Safari, and WebKit on Linux is not Safari on a Mac.
+
+Mobile web is Playwright's iPhone 13 device emulation, not a real mobile
+browser. On Firefox it is weaker still: Firefox has no mobile mode, so
+Playwright rejects `is_mobile` there and the fixture drops it. The viewport,
+user agent, scale factor and touch still apply, so the Firefox mobile test is
+a phone-sized Firefox, not a phone browser.
+
+Visual baselines are per browser and per platform. Chromium has macOS and
+Linux baselines; Firefox and WebKit have macOS baselines only. On the Linux E2E
+job, the visual test therefore fails on Firefox and WebKit by design until
+their Linux baselines are reviewed and committed. The candidate images are in
+that run's artifact.
 
 ## Entry and exit criteria
 
 **Entry, to run the live suite:** the deterministic gate is green on the
-commit, the practice site responds, and Chromium is installed
-(`playwright install chromium`).
+commit, the practice site responds, and the browser under test is installed
+(`playwright install chromium`, or `firefox` or `webkit`).
 
 **Exit, for a change to merge:** lint, format, unit tests and collection
 integrity are green on Python 3.12 and 3.13. Any change to the web suite's
@@ -93,7 +108,9 @@ worse than a short one:
 - **No security testing.** No authentication-bypass, injection, session or
   dependency-vulnerability testing of the site. Credential hygiene checks
   apply to this repository's own source only.
-- **No cross-browser testing.** Chromium only, and mobile is emulated.
+- **No real-device or branded-browser testing.** The three engines are
+  Playwright's builds, mobile is emulated, and Firefox mobile has no mobile
+  mode (see Environments).
 - **No accessibility compliance claim.** The axe scan is automated and
   partial. It covers two pages and only what axe can detect, and it accepts
   documented known violations. It does not replace a manual audit.

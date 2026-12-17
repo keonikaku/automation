@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from shopsmart.config import Settings, load_settings
+from shopsmart.config import BROWSERS, Settings, load_settings
 
 #: Directory name under ``tests/`` -> marker automatically applied to
 #: everything inside it. Marking by location rather than by hand means a new
@@ -30,12 +30,22 @@ def pytest_addoption(parser: pytest.Parser) -> None:
         default=False,
         help="Run the browser with a visible window. Default is headless.",
     )
+    parser.addoption(
+        "--browser",
+        action="store",
+        default=None,
+        choices=BROWSERS,
+        help="Browser engine for the web suite. Default is chromium (or BROWSER).",
+    )
 
 
 @pytest.fixture(scope="session")
 def settings(pytestconfig: pytest.Config) -> Settings:
     """Resolved settings for this session."""
-    return load_settings(headed=bool(pytestconfig.getoption("--headed")))
+    return load_settings(
+        headed=bool(pytestconfig.getoption("--headed")),
+        browser=pytestconfig.getoption("--browser"),
+    )
 
 
 def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:

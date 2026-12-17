@@ -35,9 +35,13 @@ def playwright():
 
 @pytest.fixture(scope="session")
 def browser(playwright, settings: Settings):
-    """One browser per session. Headless unless --headed / HEADED=1."""
+    """One browser per session, on the engine chosen by --browser / BROWSER.
+
+    Chromium unless asked otherwise. Headless unless --headed / HEADED=1.
+    """
+    engine = getattr(playwright, settings.browser)
     try:
-        instance = playwright.chromium.launch(
+        instance = engine.launch(
             headless=settings.headless,
             slow_mo=settings.slow_mo,
         )
@@ -46,8 +50,8 @@ def browser(playwright, settings: Settings):
         # tests because a binary is missing is how a suite reports green
         # while covering nothing.
         raise RuntimeError(
-            "Could not launch Chromium. Install the browser binaries first:\n"
-            "    playwright install chromium\n"
+            f"Could not launch {settings.browser}. Install the browser binaries first:\n"
+            f"    playwright install {settings.browser}\n"
             f"Playwright said: {exc}"
         ) from exc
 
@@ -69,6 +73,12 @@ def context_factory(playwright, browser: Browser, settings: Settings, request, t
     def _new_context(device: str | None = None, record: bool = True, **kwargs):
         if device:
             kwargs.update(playwright.devices[device])
+            if settings.browser == "firefox":
+                # Firefox has no mobile mode: Playwright rejects is_mobile there.
+                # The viewport, user agent, scale factor and touch still apply,
+                # so this is a phone-sized Firefox, not a phone browser. Stated
+                # in docs/test-strategy.md rather than left as a silent gap.
+                kwargs.pop("is_mobile", None)
         if record and settings.record_video:
             video_dir.mkdir(parents=True, exist_ok=True)
             kwargs.setdefault("record_video_dir", str(video_dir))
