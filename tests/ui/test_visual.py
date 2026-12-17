@@ -21,11 +21,14 @@ def test_13_products_first_row_matches_baseline(ad_free_page, settings):
 
     What it catches: layout, colour, font and image changes in the grid, and
     a change to the first three products' names or prices — the catalogue is
-    part of the rendered page. Baselines are per platform; see
+    part of the rendered page. Baselines are per browser and per platform; see
     ``shopsmart.visual`` for why, and for how a missing one is handled.
     """
     products = ProductsPage(ad_free_page, settings.base_url).open()
 
     visual.assert_matches_snapshot(
-        products.first_row_screenshot(), SNAPSHOT, update=settings.update_snapshots
+        products.first_row_screenshot(),
+        SNAPSHOT,
+        update=settings.update_snapshots,
+        browser=settings.browser,
     )

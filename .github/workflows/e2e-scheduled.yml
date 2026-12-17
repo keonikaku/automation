@@ -33,10 +33,21 @@ concurrency:
 
 jobs:
   web-e2e:
-    name: Web E2E against automationexercise.com
+    name: Web E2E against automationexercise.com (${{ matrix.browser }})
     # Pinned: Playwright 1.58 does not support the newer ubuntu-latest image.
+    # All three engines below are supported on ubuntu-24.04 by Playwright 1.58.
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    strategy:
+      # Every engine reports, even when another one fails. A Firefox-only
+      # failure must not hide whether WebKit passed, and the other way round.
+      fail-fast: false
+      matrix:
+        # One job per engine, so each shows its own result in the run. The
+        # same suite and the same code path run on each; only BROWSER changes.
+        browser: [chromium, firefox, webkit]
+    env:
+      BROWSER: ${{ matrix.browser }}
 
     steps:
       - uses: actions/checkout@v7
@@ -54,8 +65,9 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements-dev.txt
 
-      - name: Install Chromium
-        run: playwright install --with-deps chromium
+      # Only the engine this job tests, with its system libraries.
+      - name: Install ${{ matrix.browser }}
+        run: playwright install --with-deps ${{ matrix.browser }}
 
       # Headless by default — nothing here sets HEADED. Video recording is on,
       # which is the point: the artifact below is produced by the same code
@@ -74,10 +86,15 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: e2e-run-${{ github.run_number }}
+          name: e2e-run-${{ github.run_number }}-${{ matrix.browser }}
+          # recordings/visual/ holds the visual test's candidate and diff
+          # images when it fails, including the first run on an engine that
+          # has no Linux baseline committed yet. That is where a person
+          # reviews the image before committing it as a baseline.
           path: |
             report.html
             recordings/*.webm
+            recordings/visual/*.png
             recordings/visual/*.png
           retention-days: 14
           if-no-files-found: warn

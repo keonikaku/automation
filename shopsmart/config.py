@@ -23,6 +23,13 @@ from dataclasses import dataclass
 
 BASE_URL = "https://www.automationexercise.com"
 
+#: The browser engines the web suite runs on. Chromium is the default because
+#: it is what the published recordings and the visual baselines were made
+#: with; Firefox and WebKit are opt-in per run (BROWSER=firefox) and are run
+#: side by side in the E2E workflow's browser matrix.
+BROWSERS = ("chromium", "firefox", "webkit")
+DEFAULT_BROWSER = "chromium"
+
 #: Playwright device descriptor used by the mobile-web tests.
 MOBILE_DEVICE = "iPhone 13"
 
@@ -56,6 +63,7 @@ class Settings:
     """Resolved settings for one pytest session."""
 
     base_url: str = BASE_URL
+    browser: str = DEFAULT_BROWSER
     headless: bool = True
     slow_mo: int = 0
     record_video: bool = True
@@ -71,16 +79,34 @@ class Settings:
         return f"{self.base_url}{path}"
 
 
+def resolve_browser(value: str | None) -> str:
+    """Validate a browser name. Unset means Chromium; a typo is an error.
+
+    Unlike the boolean settings, an unknown browser does not fall back to the
+    default: a run asked for Firefox that quietly ran Chromium would report a
+    cross-browser pass that never happened.
+    """
+    if value is None or not value.strip():
+        return DEFAULT_BROWSER
+    name = value.strip().lower()
+    if name not in BROWSERS:
+        choices = ", ".join(BROWSERS)
+        raise ValueError(f"Unknown browser {value!r}. Choose one of: {choices}.")
+    return name
+
+
 def load_settings(
     env: Mapping[str, str] | None = None,
     *,
     headed: bool = False,
+    browser: str | None = None,
 ) -> Settings:
     """Build :class:`Settings` from an environment mapping and CLI flags.
 
     ``headed`` comes from ``pytest --headed`` and wins over the environment,
     because an explicit flag on the command line is a stronger signal of
-    intent than an exported variable someone forgot about.
+    intent than an exported variable someone forgot about. ``browser`` comes
+    from ``pytest --browser`` and wins over ``BROWSER`` for the same reason.
     """
     env = os.environ if env is None else env
 
@@ -94,6 +120,7 @@ def load_settings(
 
     return Settings(
         base_url=env.get("SHOPSMART_BASE_URL") or BASE_URL,
+        browser=resolve_browser(browser or env.get("BROWSER")),
         headless=not headed_requested,
         slow_mo=slow_mo,
         record_video=as_bool(env.get("RECORD_VIDEO"), True),
